@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking #{{ booking.pk }}{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="container">
+    <div class="detail-grid">
+      <!-- Main -->
+      <div>
+        <div class="card mb-3">
+          <div class="card-header">
+            <div class="flex items-center justify-between">
+              <h2 style="font-size:1.3rem;">Booking #{{ booking.pk }}</h2>
+              <span class="badge badge-{{ booking.status }}">{{ booking.get_status_display }}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="detail-row">
+              <span class="detail-label">Service</span>
+              <span class="detail-value">{{ booking.service.name|default:"—" }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Vendor</span>
+              <span class="detail-value">
+                <a href="{% url 'vendor_detail' booking.vendor.pk %}">{{ booking.vendor.business_name }}</a>
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Customer</span>
+              <span class="detail-value">{{ booking.customer.get_full_name|default:booking.customer.username }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Scheduled</span>
+              <span class="detail-value">{{ booking.scheduled_date|date:"M d, Y" }} at {{ booking.scheduled_time|time:"h:i A" }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Address</span>
+              <span class="detail-value">{{ booking.address|default:"—" }}</span>
+            </div>
+            <div class="detail-row" style="border:none;">
+              <span class="detail-label">Created</span>
+              <span class="detail-value">{{ booking.created_at|date:"M d, Y h:i A" }}</span>
+            </div>
+
+            {% if booking.description %}
+            <div class="mt-3">
+              <h3 style="font-size:1rem;margin-bottom:8px;">Issue Description</h3>
+              <p class="card-text">{{ booking.description }}</p>
+            </div>
+            {% endif %}
+          </div>
+
+          {% if user.role == 'vendor' and booking.vendor.user == user %}
+          <div class="card-footer" style="flex-wrap:wrap;">
+            {% if booking.status == 'pending' %}
+              <a href="{% url 'booking_update_status' booking.pk 'accepted' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-check"></i> Accept
+              </a>
+              <a href="{% url 'booking_update_status' booking.pk 'cancelled' %}" class="btn btn-danger btn-sm">
+                <i class="fas fa-times"></i> Decline
+              </a>
+            {% elif booking.status == 'accepted' %}
+              <a href="{% url 'booking_update_status' booking.pk 'in_progress' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-play"></i> Start Work
+              </a>
+            {% elif booking.status == 'in_progress' %}
+              <a href="{% url 'booking_update_status' booking.pk 'completed' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-check-double"></i> Mark Complete
+              </a>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Payment Information Card -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h3 style="font-size:1.1rem;">
+              <i class="fas fa-money-bill-wave" style="color:#10b981;"></i> Payment Information
+            </h3>
+          </div>
+          <div class="card-body">
+            <div class="detail-row">
+              <span class="detail-label">Payment Method</span>
+              <span class="detail-value">
+                {% if booking.payment_method == 'upi' %}<i class="fas fa-mobile-alt" style="color:#6366f1;"></i>
+                {% elif booking.payment_method == 'card' %}<i class="fas fa-credit-card" style="color:#6366f1;"></i>
+                {% elif booking.payment_method == 'netbanking' %}<i class="fas fa-university" style="color:#6366f1;"></i>
+                {% elif booking.payment_method == 'wallet' %}<i class="fas fa-wallet" style="color:#6366f1;"></i>
+                {% else %}<i class="fas fa-hand-holding-usd" style="color:#10b981;"></i>
+                {% endif %}
+                {{ booking.get_payment_method_display }}
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Payment Status</span>
+              <span class="detail-value">
+                {% if booking.payment_status == 'paid' %}
+                  <span class="badge badge-completed" style="display:inline-flex;align-items:center;gap:4px;">
+                    <i class="fas fa-check-circle"></i> Paid
+                  </span>
+                {% else %}
+                  <span class="badge badge-pending" style="display:inline-flex;align-items:center;gap:4px;">
+                    <i class="fas fa-hourglass-half"></i> Pending
+                  </span>
+                {% endif %}
+              </span>
+            </div>
+            {% if booking.service_cost > 0 %}
+            <div class="detail-row">
+              <span class="detail-label">Service Cost</span>
+              <span class="detail-value" style="font-weight:700;color:#10b981;font-size:1.1rem;">
+                ₹{{ booking.service_cost }}
+              </span>
+            </div>
+            {% endif %}
+            {% if booking.payment_updated_at %}
+            <div class="detail-row" style="border:none;">
+              <span class="detail-label">Payment Updated</span>
+              <span class="detail-value">{{ booking.payment_updated_at|date:"M d, Y h:i A" }}</span>
+            </div>
+            {% endif %}
+
+            <!-- Payment Timeline -->
+            <div style="margin-top:16px;padding:16px;background:var(--bg-glass);border-radius:var(--radius-md);border:1px solid var(--border-color);">
+              <div style="font-size:0.85rem;font-weight:600;margin-bottom:12px;color:var(--text-muted);">
+                <i class="fas fa-stream"></i> Payment Timeline
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <!-- Step 1: Booked -->
+                <div class="flex items-center gap-2">
+                  <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-check" style="color:#fff;font-size:0.7rem;"></i>
+                  </div>
+                  <div>
+                    <div style="font-size:0.85rem;font-weight:600;">Booking Created</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">{{ booking.created_at|date:"M d, Y h:i A" }} · Payment: {{ booking.get_payment_method_display }}</div>
+                  </div>
+                </div>
+                <!-- Step 2: Service Done -->
+                <div class="flex items-center gap-2">
+                  {% if booking.status == 'completed' or booking.status == 'in_progress' %}
+                  <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-check" style="color:#fff;font-size:0.7rem;"></i>
+                  </div>
+                  {% else %}
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--bg-glass);border:2px solid var(--border-color);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-ellipsis-h" style="color:var(--text-muted);font-size:0.7rem;"></i>
+                  </div>
+                  {% endif %}
+                  <div>
+                    <div style="font-size:0.85rem;font-weight:600;">Service {% if booking.status == 'completed' or booking.status == 'in_progress' %}Performed{% else %}Awaiting{% endif %}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">Vendor performs the service at your location</div>
+                  </div>
+                </div>
+                <!-- Step 3: Payment -->
+                <div class="flex items-center gap-2">
+                  {% if booking.payment_status == 'paid' %}
+                  <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-check" style="color:#fff;font-size:0.7rem;"></i>
+                  </div>
+                  {% else %}
+                  <div style="width:28px;height:28px;border-radius:50%;background:var(--bg-glass);border:2px solid var(--border-color);display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-ellipsis-h" style="color:var(--text-muted);font-size:0.7rem;"></i>
+                  </div>
+                  {% endif %}
+                  <div>
+                    <div style="font-size:0.85rem;font-weight:600;">Payment {% if booking.payment_status == 'paid' %}Received{% else %}Pending{% endif %}</div>
+                    <div style="font-size:0.75rem;color:var(--text-muted);">
+                      {% if booking.payment_status == 'paid' %}
+                        ₹{{ booking.service_cost }} received · {{ booking.payment_updated_at|date:"M d, Y h:i A" }}
+                      {% elif booking.payment_method == 'cod' %}
+                        Customer pays cash to vendor after service
+                      {% else %}
+                        Online payment via {{ booking.get_payment_method_display }}
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vendor: Mark Payment Received -->
+          {% if user.role == 'vendor' and booking.vendor.user == user and booking.payment_status == 'pending' and booking.status != 'pending' and booking.status != 'cancelled' %}
+          <div class="card-footer" style="flex-direction:column;gap:8px;">
+            <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:4px;">
+              <i class="fas fa-info-circle"></i> Once you receive cash payment from the customer, enter the amount and mark it as received.
+            </div>
+            <form method="post" action="{% url 'mark_payment_received' booking.pk %}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              {% csrf_token %}
+              <div style="position:relative;flex:1;min-width:150px;">
+                <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-weight:600;">₹</span>
+                <input type="number" name="service_cost" step="0.01" min="0" placeholder="Service cost" required
+                  class="form-input" style="padding-left:28px;margin:0;">
+              </div>
+              <button type="submit" class="btn btn-success" style="white-space:nowrap;">
+                <i class="fas fa-money-check-alt"></i> Mark Payment Received
+              </button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Review section -->
+        {% if booking.review %}
+        <div class="card">
+          <div class="card-header">
+            <h3 style="font-size:1.1rem;"><i class="fas fa-star" style="color:var(--accent-warning);"></i> Review</h3>
+          </div>
+          <div class="card-body">
+            <div class="flex items-center gap-1 mb-1">
+              <div class="stars">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= booking.review.rating %}
+                    <i class="fas fa-star"></i>
+                  {% else %}
+                    <i class="fas fa-star empty"></i>
+                  {% endif %}
+                {% endfor %}
+              </div>
+              <span class="rating-value">{{ booking.review.rating }}/5</span>
+            </div>
+            {% if booking.review.comment %}
+            <p class="card-text">{{ booking.review.comment }}</p>
+            {% endif %}
+            <p style="color:var(--text-muted);font-size:0.8rem;margin-top:8px;">{{ booking.review.created_at|date:"M d, Y" }}</p>
+          </div>
+        </div>
+        {% elif review_form %}
+        <div class="card">
+          <div class="card-header">
+            <h3 style="font-size:1.1rem;"><i class="fas fa-pen" style="color:var(--accent-primary);"></i> Leave a Review</h3>
+          </div>
+          <div class="card-body">
+            <form method="post" action="{% url 'review_create' booking.pk %}">
+              {% csrf_token %}
+              {% for field in review_form %}
+              <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+              </div>
+              {% endfor %}
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Submit Review
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h3 style="font-size:1rem;">Quick Actions</h3>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+            <a href="{% url 'booking_list' %}" class="btn btn-secondary btn-block">
+              <i class="fas fa-list"></i> All Bookings
+            </a>
+            <a href="{% url 'vendor_detail' booking.vendor.pk %}" class="btn btn-secondary btn-block">
+              <i class="fas fa-user"></i> Vendor Profile
+            </a>
+            {% if user.role == 'customer' and booking.status == 'pending' %}
+            <a href="{% url 'video_consultation' booking.vendor.pk %}" class="btn btn-primary btn-block">
+              <i class="fas fa-video"></i> Video Consult
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

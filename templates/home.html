@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <span class="section-badge">🏠 Smart Home Services</span>
+      <h1>Find & Book <span class="highlight">Trusted Home</span> Service Professionals</h1>
+      <p>Discover nearby technicians, consult experts via video, and book reliable home maintenance services — all in one platform.</p>
+      <div class="hero-actions">
+        <a href="{% url 'vendor_list' %}" class="btn btn-primary btn-lg">
+          <i class="fas fa-search"></i> Find a Vendor
+        </a>
+        <a href="{% url 'service_list' %}" class="btn btn-secondary btn-lg">
+          <i class="fas fa-th-large"></i> Browse Services
+        </a>
+      </div>
+      <form action="{% url 'vendor_list' %}" method="get" class="search-bar">
+        <input type="text" name="q" placeholder="Search for plumber, electrician, AC repair...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">How It Works</span>
+      <h2>Get Your Home Fixed in 4 Simple Steps</h2>
+      <p>Our streamlined process makes home maintenance effortless</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Search Service</h3>
+        <p>Browse categories or search for the service you need</p>
+      </div>
+      <div class="step">
+        <h3>Choose Expert</h3>
+        <p>Compare vendors by ratings, experience, and distance</p>
+      </div>
+      <div class="step">
+        <h3>Consult or Book</h3>
+        <p>Start a video call for advice or book a visit directly</p>
+      </div>
+      <div class="step">
+        <h3>Get It Done</h3>
+        <p>Receive quality service and leave a review</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Why Fixconnect?</span>
+      <h2>Everything You Need in One Platform</h2>
+    </div>
+    <div class="features-grid">
+      <div class="card feature-card">
+        <div class="card-body">
+          <div class="card-icon" style="margin:0 auto 16px; background: linear-gradient(135deg, #06b6d4, #0891b2);">
+            <i class="fas fa-video"></i>
+          </div>
+          <h3 class="card-title">Live Video Consultation</h3>
+          <p class="card-text">Show your issue directly to experts. Get instant diagnosis and repair advice before booking.</p>
+        </div>
+      </div>
+      <div class="card feature-card">
+        <div class="card-body">
+          <div class="card-icon" style="margin:0 auto 16px; background: linear-gradient(135deg, #10b981, #059669);">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3 class="card-title">Warranty Awareness</h3>
+          <p class="card-text">Track your appliance warranty. Get reminded about free services and avoid unnecessary costs.</p>
+        </div>
+      </div>
+      <div class="card feature-card">
+        <div class="card-body">
+          <div class="card-icon" style="margin:0 auto 16px; background: linear-gradient(135deg, #f59e0b, #d97706);">
+            <i class="fas fa-star"></i>
+          </div>
+          <h3 class="card-title">Verified & Rated</h3>
+          <p class="card-text">All vendors are verified. Read real reviews from homeowners to make informed decisions.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="section" style="background: var(--bg-secondary);">
+  <div class="container text-center">
+    <h2 style="font-size:2rem;margin-bottom:16px;">Ready to Get Started?</h2>
+    <p style="color:var(--text-secondary);margin-bottom:32px;max-width:500px;margin-left:auto;margin-right:auto;">
+      Join thousands of homeowners who trust Fixconnect for their home maintenance needs.
+    </p>
+    <div class="hero-actions">
+      <a href="{% url 'register_customer' %}" class="btn btn-primary btn-lg">
+        <i class="fas fa-user-plus"></i> Sign Up Free
+      </a>
+      <a href="{% url 'register_vendor' %}" class="btn btn-secondary btn-lg">
+        <i class="fas fa-tools"></i> Register as Vendor
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

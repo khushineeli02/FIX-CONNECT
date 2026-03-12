@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block extra_head %}
+<style>
+  .success-wrapper {
+    min-height: 70vh; display: flex; align-items: center; justify-content: center;
+  }
+  .success-card {
+    max-width: 520px; width: 100%; text-align: center;
+    background: var(--bg-card); border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg); padding: 48px 36px; position: relative; overflow: hidden;
+  }
+  .success-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+    background: linear-gradient(90deg, #10b981, #6366f1, #8b5cf6);
+  }
+
+  /* Animated checkmark */
+  .check-circle {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px; position: relative;
+    animation: checkPop .6s cubic-bezier(.175,.885,.32,1.275) forwards;
+    box-shadow: 0 8px 32px rgba(16,185,129,.3);
+  }
+  .check-circle i { font-size: 2.5rem; color: #fff; animation: checkFade .3s .4s forwards; opacity: 0; }
+  @keyframes checkPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+  @keyframes checkFade { to { opacity: 1; } }
+
+  /* Confetti particles */
+  .confetti { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: confettiFall 1.2s ease-out forwards; }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(120px) rotate(720deg); opacity: 0; }
+  }
+
+  .txn-badge {
+    display: inline-block; padding: 8px 20px; border-radius: 999px;
+    background: var(--bg-glass); border: 1px solid var(--border-color);
+    font-family: 'Courier New', monospace; font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 1px; color: var(--text-secondary); margin: 16px 0 24px;
+  }
+
+  .success-details {
+    text-align: left; padding: 20px; border-radius: var(--radius-md);
+    background: var(--bg-glass); border: 1px solid var(--border-color);
+    margin: 20px 0;
+  }
+  .success-details .sd-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    font-size: 0.9rem; border-bottom: 1px solid var(--border-color);
+  }
+  .success-details .sd-row:last-child { border-bottom: none; }
+  .success-details .sd-label { color: var(--text-muted); }
+  .success-details .sd-value { font-weight: 600; }
+
+  .success-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="container">
+    <div class="success-wrapper">
+      <div class="success-card" id="successCard">
+        <!-- Confetti spawned by JS -->
+        <div class="check-circle">
+          <i class="fas fa-check"></i>
+        </div>
+
+        <h2 style="font-size:1.5rem;margin-bottom:6px;">Payment Successful!</h2>
+        <p style="color:var(--text-muted);font-size:0.95rem;">
+          {% if booking.payment_method == 'cod' %}
+            Your booking has been confirmed with Cash on Delivery.
+          {% else %}
+            Your payment has been processed successfully.
+          {% endif %}
+        </p>
+
+        <div class="txn-badge">
+          <i class="fas fa-hashtag" style="color:#6366f1;margin-right:4px;"></i> {{ txn_id }}
+        </div>
+
+        <div class="success-details">
+          <div class="sd-row">
+            <span class="sd-label">Booking ID</span>
+            <span class="sd-value" style="color:#6366f1;">#{{ booking.pk }}</span>
+          </div>
+          <div class="sd-row">
+            <span class="sd-label">Service</span>
+            <span class="sd-value">{{ booking.service.name|default:"General Service" }}</span>
+          </div>
+          <div class="sd-row">
+            <span class="sd-label">Vendor</span>
+            <span class="sd-value">{{ booking.vendor.business_name }}</span>
+          </div>
+          <div class="sd-row">
+            <span class="sd-label">Scheduled</span>
+            <span class="sd-value">{{ booking.scheduled_date|date:"M d, Y" }} · {{ booking.scheduled_time|time:"h:i A" }}</span>
+          </div>
+          <div class="sd-row">
+            <span class="sd-label">Payment Method</span>
+            <span class="sd-value">
+              {% if booking.payment_method == 'upi' %}<i class="fas fa-mobile-alt" style="color:#6366f1;"></i>{% endif %}
+              {% if booking.payment_method == 'card' %}<i class="fas fa-credit-card" style="color:#6366f1;"></i>{% endif %}
+              {% if booking.payment_method == 'netbanking' %}<i class="fas fa-university" style="color:#6366f1;"></i>{% endif %}
+              {% if booking.payment_method == 'wallet' %}<i class="fas fa-wallet" style="color:#6366f1;"></i>{% endif %}
+              {% if booking.payment_method == 'cod' %}<i class="fas fa-money-bill-wave" style="color:#10b981;"></i>{% endif %}
+              {{ booking.get_payment_method_display }}
+            </span>
+          </div>
+          {% if booking.payment_method != 'cod' %}
+          <div class="sd-row">
+            <span class="sd-label">Amount Paid</span>
+            <span class="sd-value" style="color:#10b981;font-size:1.05rem;">₹{{ booking.service_cost }}</span>
+          </div>
+          {% endif %}
+          <div class="sd-row" style="border-bottom:none;">
+            <span class="sd-label">Status</span>
+            <span class="sd-value">
+              {% if booking.payment_method == 'cod' %}
+                <span class="badge badge-pending">Pay Later</span>
+              {% else %}
+                <span class="badge badge-completed">Paid</span>
+              {% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <a href="{% url 'booking_detail' booking.pk %}" class="btn btn-primary">
+            <i class="fas fa-eye"></i> View Booking
+          </a>
+          <a href="{% url 'booking_list' %}" class="btn btn-secondary">
+            <i class="fas fa-list"></i> My Bookings
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Spawn confetti particles
+  const card = document.getElementById('successCard');
+  const colors = ['#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#ec4899'];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.top = (Math.random() * 30 + 5) + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * .8 + 's';
+    c.style.width = (Math.random() * 6 + 5) + 'px';
+    c.style.height = (Math.random() * 6 + 5) + 'px';
+    card.appendChild(c);
+  }
+</script>
+{% endblock %}
